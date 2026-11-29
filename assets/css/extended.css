@@ -181,3 +181,12 @@
         grid-template-columns: 1fr;
     }
 }
+
+.post-list-thumbnail {
+  display: inline-block;
+  width: 80px;
+  height: 42px;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-inline-end: 0.75rem;
+}
