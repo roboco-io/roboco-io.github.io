@@ -15,6 +15,8 @@ tags:
 
 > On March 31, 2026, two malicious versions of Axios, a JavaScript HTTP library, appeared in its official npm package. They remained on the registry for about three hours. The attacker had first approached the maintainer roughly two weeks earlier.[^1]
 
+![Pixel art of a blue scanner inspecting an amber package on a conveyor belt](/posts/images/github-agent-workflows-and-security-pixel.png)
+
 {{< figure src="/posts/images/Dohyun.png" title="Dohyun Jung - Principal Consultant, ROBOCO" style=".author-image">}}
 
 ---

@@ -15,6 +15,8 @@ tags:
 
 > 2026년 3월 31일, 자바스크립트 HTTP 라이브러리 Axios의 공식 npm 패키지에 악성 버전 두 개가 올라왔다. 레지스트리에서 내려가기까지는 약 세 시간이 걸렸다. 공격자가 유지관리자에게 접근한 것은 그보다 약 2주 전이었다.[^1]
 
+![파란 검사대가 컨베이어 위의 주황색 패키지를 스캔하는 픽셀아트](/posts/images/github-agent-workflows-and-security-pixel.png)
+
 {{< figure src="/posts/images/Dohyun.png" title="정도현 - 로보코 수석 컨설턴트" style=".author-image">}}
 
 ---

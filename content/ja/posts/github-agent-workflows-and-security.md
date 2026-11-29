@@ -15,6 +15,8 @@ tags:
 
 > 2026年3月31日、JavaScriptのHTTPライブラリAxiosの公式npmパッケージに、不正なバージョンが2つ公開されました。レジストリから削除されるまで約3時間。攻撃者がメンテナーに接触したのは、その約2週間前でした。[^1]
 
+![青い検査ゲートがコンベア上のオレンジ色のパッケージをスキャンするピクセルアート](/posts/images/github-agent-workflows-and-security-pixel.png)
+
 {{< figure src="/posts/images/Dohyun.png" title="チョン・ドヒョン - ROBOCO首席コンサルタント" style=".author-image">}}
 
 ---
