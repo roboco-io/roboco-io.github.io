@@ -4,7 +4,7 @@ date: 2026-11-30T08:32:00+09:00
 draft: false
 toc: false
 images:
-  - /posts/images/github-agent-workflows-and-security-cover.jpg
+  - /posts/images/github-agent-workflows-and-security-pixel.png
 tags:
   - github
   - security
