@@ -1,10 +1,26 @@
 ---
 title: "ROBOCO"
-description: "Build a software factory your team owns and runs. ROBOCO helps you move from a real-work pilot to an AI-native development system and continuous operational improvement."
+description: "ROBOCO helps companies prepare for security and compliance reviews, build in-house FDE teams, and set up software factories with built-in security checks."
 hero:
-  title: "A software factory your team owns and runs"
-  description: "A software factory is a system in which AI develops, tests, and deploys software through defined procedures, with user feedback informing the next improvement. ROBOCO builds this system with your team and transfers the capability to run it yourselves."
-  secondary: "Explore our solutions"
+  title: "Build a team that turns frontline needs into secure releases"
+  description: "ROBOCO helps companies prepare for security reviews and build in-house engineering teams that develop products alongside frontline staff. We connect development, security checks, and deployment so teams can deliver small changes on a daily timescale."
+  secondary: "Explore our services"
+  secondaryanchor: "#services"
+services:
+  title: "What does your team need?"
+  items:
+    - title: "Security and compliance"
+      description: "We compare policies, procedures, and work records against each review requirement. Your team can identify missing evidence, address gaps, and reuse its findings for the next review."
+      path: "solutions/#compliance"
+      link: "Explore our review process"
+    - title: "In-house FDE teams"
+      description: "Forward deployed engineers work alongside frontline staff to solve problems with software. Whether you are reshaping an existing team or hiring your first engineers, we help with team design, hiring, and hands-on training."
+      path: "solutions/#fde"
+      link: "Explore team support and client examples"
+    - title: "Software factories with built-in security"
+      description: "We define completion criteria for each request and connect code changes to testing, security checks, approval, and deployment. This shortens the time between user feedback and the release of an improvement."
+      path: "solutions/#factory"
+      link: "See how we build a software factory"
 flow:
   title: "How a software factory works"
   description: "People define the problem and quality criteria, and make important decisions. AI implements, tests, and deploys within defined permissions and verification procedures. Lessons from real use shape the next requirements and improvements."
@@ -37,10 +53,14 @@ journey:
   specialist: "For entry into regulated markets, we also offer"
   specialistlink: "certification and compliance consulting."
 casestudy:
-  context: "Client transformation · Anonymous case"
-  title: "A prototype in one month. A foundation for ongoing improvement."
+  context: "Client projects"
+  title: "What changed for our clients"
+  securitytitle: "Completing a K-FSI review"
+  securitystory: "A company completed its K-FSI review with ROBOCO in 2026. The client valued our understanding of AI and software architecture, hands-on security experience, and ability to explain technical issues clearly to stakeholders."
+  securitylink: "Explore our approach to compliance"
+  teamtitle: "A team that can release a feature within 24 hours of user feedback"
   story: "After a prolonged outsourcing effort failed to deliver the intended solution, a company launched a prototype within one month of working with ROBOCO. Together, we established a development system in which domain experts with no prior development background could build and improve features themselves."
-  progress: "Today, a small team absorbs advances in AI while releasing and improving its product. Its transition toward a software factory continues with ROBOCO."
+  progress: "The company built a software factory that can release a feature within 24 hours of receiving the relevant user feedback. Through hiring and hands-on training, it also established an in-house FDE team."
   link: "See how the development process changed"
 products:
   title: "Tools built by ROBOCO"

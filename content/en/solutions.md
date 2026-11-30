@@ -1,8 +1,30 @@
 ---
 title: "Solutions"
-description: "A software factory your team owns and runs. From a practical pilot to factory setup and operational improvement, ROBOCO builds the system and transfers the capability."
+description: "Explore security and compliance support, in-house FDE team building, and software factory setup. See how companies transformed an existing engineering team or established their first one."
 date: 2025-02-17T20:08:42+09:00
 draft: false
+---
+
+[Security and compliance](#compliance) · [In-house FDE teams](#fde) · [Software factory setup](#factory)
+
+## Building an in-house FDE team {#fde}
+
+A forward deployed engineer (FDE) works with frontline staff to identify a problem, build a software solution, and see how it performs in use. ROBOCO helps companies reshape an existing engineering team or establish their first one.
+
+### How ROBOCO helps
+
+- **Team design** — We choose the first team's area of work and define responsibilities for frontline staff and engineers. Together we decide who meets users, prioritizes improvements, and makes release decisions.
+- **Hiring support** — We identify which responsibilities your people can cover and which skills you need to recruit. We help write job descriptions and interview criteria that assess domain understanding, communication with frontline staff, and implementation skills.
+- **Hands-on training and coaching** — Domain experts and engineers choose a real task and work together from user interviews through implementation, verification, and release. After launch, we coach the team as it collects feedback and makes the next improvement.
+
+### Two teams, two starting points
+
+**An existing engineering team adopted forward deployed development (FDD).** One company worked with ROBOCO to change how its engineers worked with frontline staff. Engineers on the existing team took responsibility for defining problems directly with those staff and following through on improvements.
+
+**A company with no engineering department built its first FDE team.** With ROBOCO's hiring and training support, a company that had relied on outsourced development established an in-house FDE team. Domain experts now help develop features directly. The company also built a software factory that can release a feature within 24 hours of receiving the relevant user feedback.
+
+[Talk to us about building an in-house FDE team](mailto:contact@roboco.io)
+
 ---
 
 ## A software factory your team owns and runs
@@ -103,7 +125,7 @@ Together, we changed how development worked:
 - Built robust **pipelines and harnesses** that apply security and cost criteria throughout development and verification.
 - Established the capabilities and development system for **domain experts with no prior development background to build and improve features themselves**.
 
-The client is **currently transitioning toward a software factory with ROBOCO**. One month was this client's time to a prototype; each pilot's scope and timeline are agreed according to the client's situation.
+After releasing the prototype, the company built a software factory with ROBOCO. It can now **release a feature within 24 hours of receiving the relevant user feedback**. Its in-house FDE team runs the factory and improves the product.
 
 ---
 
