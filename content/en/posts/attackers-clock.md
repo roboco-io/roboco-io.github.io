@@ -53,7 +53,7 @@ Take a recent advisory and write down four times. When did it arrive? When did y
 
 ## Conclusion
 
-A maintenance window is an agreement among teams about when they can safely deploy changes. The attacker never signed up for it. At your next maintenance meeting, ask the Friday evening question while there’s still time to answer it. “If we learn today that a flaw is being exploited and patch testing finishes tomorrow, who can close which part of our service tonight?” Knowing the answer gives the on-call engineer time to test the patch while keeping customers safe.
+A maintenance window is an agreement among teams about when they can safely deploy changes. The attacker never signed up for it. At your next maintenance meeting, imagine it’s Friday evening. “Attackers are exploiting a flaw in our file upload feature for business partners. We’ll finish testing the patch tomorrow. Whose approval do we need to suspend partner uploads tonight?” With that decision made in advance, the on-call engineer can suspend just the affected feature while customers continue to look up information and make payments as usual.
 
 ---
 
