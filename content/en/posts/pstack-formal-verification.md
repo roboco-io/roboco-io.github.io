@@ -4,7 +4,7 @@ date: 2026-12-13T10:00:00+09:00
 draft: false
 toc: false
 images:
-  - /posts/images/pstack-formal-verification-cover.png
+  - /posts/images/pstack-realworld-spec-cover.png
 tags:
   - pstack
   - harness-engineering
@@ -13,7 +13,7 @@ tags:
   - realworld
 ---
 
-> I derived one invariant from a long-established specification written in plain language. A model checker found a four-step counterexample.[^1]
+> The server rejected the edit. The official test passed. Yet the article stored on the mock server had changed.[^1]
 
 {{< figure src="/posts/images/Dohyun.png" title="Dohyun Jung - Principal Consultant, ROBOCO" style=".author-image" >}}
 
@@ -21,60 +21,88 @@ tags:
 
 ## TL;DR
 
-- Developers have refined the RealWorld spec for over nine years and built more than 100 implementations. When I checked one invariant about favorites, I found a Go implementation that returned a count of zero for an article I’d favorited.
-- I used pstack’s `/statechart` to model-check the unfavorite operation. It took just four steps to produce a contradiction. I replayed those steps in the Go service and confirmed the result.
-- I recommend a top-tier reasoning model for translating natural language into a formal language. A human reviews the interpretation and scope. The harness repeats the checks whenever the code changes.
+- Developers have spent over nine years refining the RealWorld spec and built more than 100 implementations. Even so, the schema accepts some inputs the prose appears to rule out, including a user update with no fields to change.
+- Does passing the official authorization test mean the original text survived? Using pstack’s `/statechart`, I found a six-step counterexample and confirmed it by running the official test against a mock server.
+- I recommend a top-tier reasoning model for translating natural language into a formal language. Have a human review the interpretation and scope, then let the development harness repeat the checks whenever the spec or tests change.
 
 ---
 
-![A robot traces state transitions on a screen showing a red heart next to a zero.](/posts/images/pstack-formal-verification-cover.png)
+![A robot examines a line marked in red on one of two documents beneath a green check mark.](/posts/images/pstack-realworld-spec-cover.png)
 
-## 1. Adding one line to a nine-year-old spec
+Suppose you tell an AI coding agent, “Implement the official spec and make sure all the tests pass.” A little later, the agent reports that every test passed. Is it safe to merge?
 
-RealWorld is an open project where developers use different technologies to build the same blogging service, Conduit. They implement sign-up, publishing, comments, follows, and favorites. A shared API lets you connect one team’s frontend to another team’s backend. The project lists more than 100 implementations.[^2]
+To answer that, we first need to know **what those tests might miss**.
 
-That history made RealWorld an interesting choice. When so many developers have spent years implementing and refining a spec, what else can formal verification tell us?
+## 1. Putting a spec with over nine years of use to the test
 
-These two fields already appeared side by side in a sample article response in the May 2017 API docs. They still have the same names today.[^3]
+RealWorld is an open project where developers build the same blogging service, Conduit, in different languages and frameworks. A common API covers sign-up, publishing, comments, and follows. That lets one team connect its frontend to another team’s backend. The API spec was already public in May 2017. The project reports more than 100 implementations to date.[^2]
+
+I chose the **official spec and tests** these implementations share. I used commit `4248dbe` of the RealWorld repository. It gives us three ways to examine the same requirement.
+
+| Source | Question to ask |
+|---|---|
+| The prose developers read | What inputs does it accept, and what outcome does it promise? |
+| The schema in the OpenAPI document | Can data that violates the written requirement pass validation? |
+| Hurl tests that send HTTP requests and check responses | Can a server break the promise and still pass the test? |
+
+Let’s start by comparing one short sentence with its schema.
+
+## 2. “At least one field” still lets an empty object through
+
+The description of `UpdateUserRequest`, which updates a user’s details, includes this sentence.[^3]
+
+> At least **one** field is required.
+
+I read that as a requirement to send at least one field to change, such as an email address or a bio. Under that interpretation, this request should fail.
 
 ```json
-{ "favorited": false, "favoritesCount": 0 }
+{ "user": {} }
 ```
 
-A boolean tells me whether I’ve favorited the article. An integer tells me how many favorites it has. What about `true, 0`? Both values pass a type check. The contradiction becomes clear as soon as we assume that my favorite counts toward the total.
+I extracted the request schema and the schema it references from the official OpenAPI document and checked them with a JSON Schema validator.
 
-Here’s how I turned that interpretation into a check.
+| Request body | Expected under this interpretation | Schema verdict |
+|---|---|---|
+| `{}` | Reject | Reject |
+| `{"user": {}}` | Reject | **Accept** |
+| `{"user": {"bio": "hello"}}` | Accept | Accept |
 
-| Step | Statement |
-|---|---|
-| What the spec says | Favoriting and unfavoriting return an article. The response includes my favorite status and the total count. |
-| Our interpretation | Both fields describe the same instant, and the total includes my favorite. |
-| A necessary condition | If I’ve favorited the article, the total must be at least one. |
-| Machine-checkable expression | `favorited ⇒ favoritesCount ≥ 1` |
+The outer object requires the `user` key. The nested `UpdateUser` schema defines each field’s type but doesn’t require any of them to be present. How a running service handles an empty update is a separate question.
 
-I derived the last line for this experiment. You won’t find it verbatim in the official spec. The direction of the implication matters. Someone else could have favorited the article, so `false, 1` must be allowed. But `true, 0` should fail every time.
+Let’s make “at least one” more precise. **The request must include at least one editable field.** That also tells us what to do with a request containing just one unrecognized key.
 
-**Once we express an agreed interpretation in a formal language, we can build a check that gives the same verdict for the same input.** Model checking goes a step further. Within the bounds we set, we can ask whether any permitted sequence of operations violates that expression.
+```text
+Editable = {"email", "password", "username", "bio", "image"}
+keys(user) ∩ Editable ≠ ∅
+```
 
-## 2. What happened when I checked a real implementation?
+The keys in the request’s `user` object and the list of editable fields must have at least one entry in common. Now the same input gives the same verdict every time. So far, we’ve compared text with a schema and checked examples. How do we verify a promise that spans several requests?
 
-I applied the rule to the Go backend of a public learning project built with vibe coding.[^1] I set up one user and one article, then saved one favorite in SQLite. The favorite request returned `true, 1`. Fetching the same article immediately afterward returned `true, 0`.
+## 3. Does passing the official test mean the article is intact?
 
-The first bug was easy to explain. When loading the article, `GetBySlug` initializes the count to zero. The response builder, `buildArticleResponse`, checks my favorite status separately but keeps the zero it received. One test that favorites an article and fetches it again can catch this bug.
+RealWorld’s error handling guide says to return HTTP 403 when the caller lacks permission. In the official authorization test, A writes an article and B tries to edit it. The test checks for 403 and the error message. It then creates and retrieves a comment before A deletes the article to end the scenario.[^1]
 
-Would looking up the count every time we read an article solve the problem?
+As the author, I have one more question. **Did the rejected request change my article?**
 
-The same service already does that in `UnfavoriteArticle`. It deletes the favorite, counts the remaining rows, then checks my favorite status again while building the response. Every query could return the right answer. What if **the two answers describe different points in time**?
+We took a rejected edit to mean that the original text must remain unchanged. With that interpretation, we set a condition on the test itself.
 
-## 3. How does pstack teach an AI coding agent to work?
+> On every execution path where the authorization test passes, the article body just before cleanup must match the text the author originally wrote.
+
+An invariant is a condition that must hold on every execution path. In our TLA+ model, `pc = 6` means the test passed, and `edited` means the rejected edit changed the body. Since the author deletes the article at the end, the model retains a snapshot from just before deletion.
+
+```tla
+BodyUnchanged == pc = 6 => ~edited
+```
+
+The crucial choice is what behavior to allow in the model. If we assume from the start that a 403 leaves the body untouched, we can never tell whether the test would catch a violation. We let the server return the same 403 in both cases, whether it applied the change or ignored it.
+
+## 4. Finding a counterexample with pstack
 
 [pstack](https://github.com/cursor/plugins/blob/bc459eed8023ec5f67f00fe2060cabbce2d565f3/pstack/README.md) is a plugin that packages the development practices Lauren Tan uses at Cursor. Each procedure tells the agent what to check first, which tools to run, and what evidence to present. A procedure like this is called a **skill**.
 
 Originally built for Cursor, pstack officially supports Cursor and Claude Code. A [community port](https://github.com/bemoat/pstack/blob/dc8e617f179cf0bdc68b61e672f33e9eb64c20cf/README.md) also works with Codex, Gemini CLI, OpenCode, and Pi. The available skills vary by port. The one linked here points users to a separate plugin for formal verification.
 
-Take the bug we found when fetching an article again. With pstack’s `/tdd`, the agent would first write a test that favorites an article and reads it back. It would confirm that the test fails on the existing code before starting the fix. With `/blast-radius`, it would examine other features that share the response builder and run the code to check how the change affects them.
-
-But where do you start when you don’t know which order of events to test, as with overlapping requests? Three pstack skills are particularly useful here.[^4]
+I drew on three formal verification skills for this experiment.[^4]
 
 | Skill | What it contributes to the project |
 |---|---|
@@ -82,95 +110,72 @@ But where do you start when you don’t know which order of events to test, as w
 | `/statechart` | Runs TLC on a TLA+ model and draws reachable states and transitions in Mermaid. If a rule fails, it shows the shortest counterexample. |
 | `/maintain-formal-verification-skill` | Reviews changes since the last commit where someone compared the model with the code. It helps distinguish implementation defects from an outdated model. |
 
-Since execution order mattered here, I described the possible actions in TLA+ and checked them with TLC.[^5] Of the three skills, I ran `/statechart`. The other two informed the workflow I propose below.
+I wrote a TLA+ model to see what the test could observe at each point in the sequence. I ran `/statechart` in pstack 0.15.51 to view the results from TLC, the model checker, as a state transition diagram.[^5]
 
 **You can keep the same verification model when you switch coding agents.** TLA+ and TLC work independently of the agent. Even without `/statechart`, you can run TLC directly on the same model and configuration to find a sequence that violates the invariant.
 
-## 4. From a written spec to a merge, what belongs in the harness?
+## 5. Six steps to a passing test and a changed article
 
-By harness, I mean the instructions an agent reads when changing code, the tools it runs, and the checks that determine when the work is done. How do pstack’s skills fit in?
+I started with two users and one article and kept the official test’s request order fixed. I varied only whether the server actually changed the data in response to three unauthorized requests to delete the article, edit it, and delete a comment. Two possible outcomes per request gave eight combinations.
 
-If I ask a coding agent to “fix favorites and test the change,” the agent decides which tests to write. To apply the same standard next time, we first need to decide which rule we care about.
+TLC explored 21 states. Here’s the shortest path that violates `BodyUnchanged`, mapped to the requests in the official test. The initial body of A’s article is `test`.
 
-An invariant is a condition that must hold regardless of the order of operations. Our favorites invariant should hold for any number of users. I wanted to see whether just one user could break it.
+| Step | What the official test observed | What happened on the mock server |
+|---|---|---|
+| 1 | 403 when B tries to delete the article | The article remains. |
+| 2 | 403 when B tries to edit the article | **The body changes.** |
+| 3 | 201 when A posts a comment | The article still exists, so the comment is added. |
+| 4 | 403 when B tries to delete the comment | The comment remains. |
+| 5 | 200 on retrieval, original comment confirmed | The article body is still different. |
+| 6 | 204 when A deletes the article during cleanup | The test passes without reading the article again. |
+
+The three rejected requests had different consequences for the test. We assumed that if the article disappeared, adding a comment in step 3 would fail. If the comment disappeared, the test would catch that in step 5. Yet all subsequent requests could succeed after a change to the body. **The last thing the test read was the comment.**
+
+To check the model’s prediction, I ran the official Hurl authorization test against a local mock server configured for each of the eight combinations. In a temporary copy of the test, I then added a check immediately after step 2. The author fetched the article again and compared the body with the original.
+
+| Mock server behavior | Official test | With the extra read |
+|---|---|---|
+| None of the three requests changes the data | Pass | Pass |
+| Only the article body changes | **Pass** | Fail |
+| Six other faulty combinations | All fail | All fail |
+
+This experiment shows what the test can miss. It doesn’t establish that anyone can edit another person’s article on a production server. I kept the request order fixed and excluded concurrent edits by others, restoration after a change, and read errors from the model.
+
+## 6. Two checks disagree on the same response
+
+I also checked the opposite direction. Could the official test reject a response the schema accepts?
+
+For example, the tag list response schema requires `tags`, an array of strings. It allows an additional field. Hurl also checks that the response has exactly one top-level key.[^6]
+
+This time the property was “the schema and the test return the same verdict.” At 22 locations in response objects where every declared field was required, I compared the original example with a version containing one extra key. The model explored 44 states. I isolated the corresponding key-count checks and ran them 44 times in Hurl. The results matched the model.
+
+- Both checks accepted all 22 original examples.
+- The schema accepted all 22 examples with an extra key. Hurl rejected all of them.
+
+We shouldn’t count these as 22 independent bugs. The team first has to decide whether adding a response field preserves the existing contract. If the response shape must stay fixed, make that policy explicit in the schema. If extensions are allowed, revisit the key-count check.
+
+## 7. Applying the same checks when the spec changes
+
+An AI coding harness includes the instructions an agent reads, the tools it runs, and the checks that determine when the job is done. If I put the rules from this experiment into a harness, I’d want anyone changing the spec to follow this review process too.
 
 ![A human reviews the formalized spec. Compare code with transitions, run TLC and regression tests, then merge. On failure, fix the cause and review again.](/posts/images/pstack-flow-en.png)
 
 ### Use a top-tier reasoning model for the translation
 
-The first translation from prose to logic is where I’d use the best model available. Reversing “if I favorited it, the count is at least one” to “if the count is at least one, I favorited it” yields a perfectly valid formula. The checker will dutifully check it. I didn’t benchmark models in this experiment. My recommendation reflects how far an interpretation error can spread through the work that follows.
+I’d use the best model available when first translating the spec into logic. Translating “at least one field” as “at least one key of any kind” gives a syntactically valid expression. The checker will faithfully check it. A human needs to compare examples that should pass with examples that should fail to see whether the expression captures the intent. I’m making this recommendation because an interpretation error can affect every subsequent check. I didn’t benchmark models in this experiment.
 
 Choose the reasoning effort level to suit the project. I’d expect `medium` to be enough for most projects. For more on effort levels, see [Using Claude Code: Spending your effort](https://claude.dev/blog/spending-your-effort/) on the official Claude developer blog.
 
-## 5. A step that’s easy to miss when mapping code to state transitions
+### Make sure tests fail when they should
 
-What happens if we start by drawing the entire unfavorite operation as a single arrow?
-
-```text
-Favorited ── Unfavorite ──▶ Not favorited
-```
-
-That’s enough to explain the feature to a user. But it leaves no room for another request to intervene. I split the operation at each database read and write, assuming that reading the author and tags has no effect on favorites.
-
-| What the Go code does | Model transition | What changes |
-|---|---|---|
-| The unfavorite request deletes the row | `Remove` | Number of rows in the database |
-| `GetFavoritesCount` counts the rows | `ReadCount` | Count saved for the response |
-| Another request saves the same user’s favorite again | `AddAgain` | Number of rows in the database |
-| `IsFavorited` checks my favorite status | `ReadMine` | Favorite status for the response |
-
-The key distinction is between the current database value and the value **already read for the response**. Updating the database doesn’t change the number sitting in a Go variable.
-
-The model starts with one favorite. It allows one removal and at most one subsequent addition. I left the timing of that addition open so TLC could explore the possible orderings. Once both response values were set, I checked this expression.
-
-```tla
-Consistent == (phase = "sent" /\ mine) => count >= 1
-```
-
-## 6. Four steps to a zero next to the heart
-
-I ran `/statechart` in pstack 0.15.51. TLC found 10 distinct states. Here’s the shortest path to a violation, seen from the two requests.[^6]
-
-| Step | Tab A removes a favorite | Tab B adds a favorite | DB rows | Count saved by A |
-|---|---|---|---:|---:|
-| Start | | | 1 | — |
-| 1 | Delete the favorite | | 0 | — |
-| 2 | Read the count | | 0 | **0** |
-| 3 | | Add the favorite again | 1 | **0** |
-| 4 | Check my status → true | | 1 | **0** |
-
-Tab A combines the zero it read in step 2 with the true it read in step 4. The database always contained either zero rows or one row. The response builder produced a combination that never existed in the database.
-
-Could the real code execute in that order? I copied the source into a temporary directory and inserted a test hook to call `FavoriteArticle` for the same user just after the unfavorite request read the count. That let me replay the sequence in the Go service and SQLite without relying on lucky timing in two browsers.
-
-| Experiment | Fetch immediately after favoriting | Unfavorite response when the user adds it again mid-request |
-|---|---|---|
-| Original code with tests only | `true, 0` | `false, 0` without adding it again |
-| Original code with the ordering forced | `true, 0` | `true, 0` |
-| Read both values in one SQL statement | `true, 1` | `true, 1` |
-| Restore the original reads | `true, 0` | `true, 0` |
-
-The experimental change used one SQL statement to count all rows and check whether mine existed. In the model, I replaced the two reads with one `Snapshot` transition. None of the six reachable states violated the invariant. Restoring the old reads made the tests fail again.
-
-But **is `true, 1` an acceptable response to an unfavorite request?** The fields agree. A user might still expect to see the result immediately after removal. The product owner and the team need to decide whether to show the state at the instant of removal or the latest state when building the response. Our invariant leaves both policies open.
-
-I reproduced a specific ordering at the Go service layer. I didn’t measure how often HTTP requests overlap or test multiple users, database errors, or other isolation levels. I left the original project unchanged.
-
-## 7. Helping the next agent avoid the same bug
-
-Here’s what I’d put in the harness. For example, the repository could include a skill called `verify-favorites` with these instructions.
-
-| Item | Instructions for favorites |
+| What to keep in the harness | RealWorld example |
 |---|---|
-| When to run | Run when changing article retrieval, favoriting, unfavoriting, or response construction. |
-| Rule | Any response with `favorited = true` must have a `favoritesCount` of at least one. |
-| Compare model and code | Check the order of reads and writes in `internal/service/article.go` and `internal/repository/article.go`. If one query becomes two, split the model transition too. |
-| Checks | Check the model against the updated implementation and replay the counterexample as a Go regression test. On failure, show the shortest path and the actual response. |
-| Completion criteria | Update the last reviewed commit only after checking the rule in both the model and the implementation. Agree on changes to the rule with the product owner first. |
+| Rule and rationale | Record what the documentation says about 403 separately from our interpretation that the body must remain unchanged. |
+| State transition mapping | Map each Hurl request to a model transition. Revisit the mapping when the request order or assertions change. |
+| Counterexample and control | Check that correct behavior passes and that a mock server changing only the body fails. |
+| When to rerun | Run the model checker and replay tests in CI when the spec or tests change. Update the baseline commit only after comparing the model with the source. |
 
-There’s one more detail to consider when connecting this workflow to CI. Suppose someone splits a single read into two queries for performance reasons. The old `Snapshot` model will keep passing. CI has no way to tell that the code and model have diverged.
-
-When covered files have changed since the last review, check the mapping between the code and the transitions again. Reviewers have a concrete question to ask. **“Can another request intervene while this one arrow is executing?”**
+Suppose someone removes the extra article read to speed up the test. If the old model still includes that read, model checking could keep passing. Running the actual Hurl test against a mock server that changes the body would reveal the discrepancy. That’s why I’d keep the model and the executable test together.
 
 ### A prompt for your project
 
@@ -182,17 +187,17 @@ How would you introduce formal verification in your own project? A short prompt 
 
 ## Conclusion
 
-Developers have implemented the RealWorld spec many times over more than nine years. Writing down one interpretation, “my favorite counts toward the total,” let us pinpoint the moment one implementation broke that promise. This formula alone can’t prove the two fields always describe the same instant. But we no longer need to ask an AI each time whether `true, 0` is acceptable.
+I had the same question in mind when I tried an empty object against the schema and when I built a mock server that changed the body after rejecting an edit. **Can we break the promise we care about and still pass this check?**
 
-One test was enough for the first bug. For the second, the hard part was figuring out which sequence to test. Model checking found that sequence, and the statechart showed me exactly where to insert the second favorite request.
+Once we express a promise agreed on in plain language as a checkable formula, a tool can determine whether any path within the bounds we set violates it. This time, following that path revealed a missing check. Nobody had read the article body again.
 
-To bring formal verification into a harness, start with a question that often comes up in code review. “What if another request comes in between?” Leave behind a small model that answers it and a test that fails on the bug. The next agent can then review changes against the same standard.
+Next time your AI coding agent says, “All tests passed,” ask for one more thing. “Show me which test fails when you deliberately break one of our most important rules.”
 
 ---
 
-[^1]: Hands-On-Vibe-Coding’s RealWorld implementation at commit `3c8fe1fc`, [service code](https://github.com/Hands-On-Vibe-Coding/realworld-vibe-coding/blob/3c8fe1fc16a48a56a87f309a9ef2e86bb3873562/backend/internal/service/article.go) and [repository code](https://github.com/Hands-On-Vibe-Coding/realworld-vibe-coding/blob/3c8fe1fc16a48a56a87f309a9ef2e86bb3873562/backend/internal/repository/article.go)
-[^2]: [Official RealWorld project and implementations](https://github.com/realworld-apps/realworld#implementations)
-[^3]: [RealWorld API spec from May 2017](https://github.com/realworld-apps/realworld/blob/c9b8938942b214a9d96c2772aa4844a6f5110e02/api/README.md), [current favorite and unfavorite endpoints](https://docs.realworld.show/specifications/backend/endpoints/), [article response format](https://docs.realworld.show/specifications/backend/api-response-format/), and [OpenAPI field definitions](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/specs/api/openapi.yml)
+[^1]: RealWorld’s [error handling guide](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/docs/src/content/docs/specifications/backend/error-handling.md#L37) and [official Hurl authorization test](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/specs/api/hurl/errors_authorization.hurl#L27-L95). We introduced the change to the article body in a mock server for the experiment.
+[^2]: [Official RealWorld project and implementations](https://github.com/realworld-apps/realworld#implementations) and [May 2017 API spec](https://github.com/realworld-apps/realworld/blob/c9b8938942b214a9d96c2772aa4844a6f5110e02/api/README.md)
+[^3]: The [UpdateUserRequest description](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/specs/api/openapi.yml#L850-L860) and [UpdateUser schema](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/specs/api/openapi.yml#L507-L524) in RealWorld’s OpenAPI 3.1 document
 [^4]: Cursor pstack guides to [creating a formal verification skill](https://github.com/cursor/plugins/blob/bc459eed8023ec5f67f00fe2060cabbce2d565f3/pstack/skills/create-formal-verification-skill/SKILL.md), [drawing statecharts](https://github.com/cursor/plugins/blob/bc459eed8023ec5f67f00fe2060cabbce2d565f3/pstack/skills/statechart/SKILL.md), and [maintaining formal verification](https://github.com/cursor/plugins/blob/bc459eed8023ec5f67f00fe2060cabbce2d565f3/pstack/skills/maintain-formal-verification-skill/SKILL.md)
 [^5]: Leslie Lamport, [TLA+ Tools](https://lamport.azurewebsites.net/tla/tools.html)
-[^6]: I used Go 1.27.2, Java 21.0.4, and tla2tools 1.7.4.
+[^6]: RealWorld’s [TagsResponse schema](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/specs/api/openapi.yml#L653-L665) and [Hurl checks for the tag list](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/specs/api/hurl/tags.hurl#L29-L39). I used Bun 1.3.5, Hurl 8.0.1, TLC 1.7.4, and Java 21.
