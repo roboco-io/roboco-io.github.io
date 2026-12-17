@@ -12,7 +12,7 @@ tags:
   - ai
 ---
 
-> If two servers have the same vulnerability but only one is running the affected software, AWS Security Hub assigns a higher severity to the finding on that server.[^1]
+> Attackers have AI on their side. We have the cloud on ours. One of the biggest advantages of the cloud is that every customer benefits from security capabilities built to meet the most demanding customers’ requirements.[^1]
 
 {{< figure src="/posts/images/Dohyun.png" title="Dohyun Jung - Principal Consultant, ROBOCO" style=".author-image" >}}
 
@@ -21,6 +21,7 @@ tags:
 ## TL;DR
 
 - AI cuts the time attackers spend finding vulnerabilities and deceiving people. Defenders may still need to reach the business owner before they can decide whether to take a service offline.
+- Cloud providers spread the cost of security infrastructure across many customers. Even a small team running a weeklong giveaway benefits from that protection.
 - At re:Invent 2026, AWS unveiled capabilities that automate threat investigations and preauthorized containment actions. Teams in the Seoul Region can already use existing services to spend less time prioritizing patches.
 - Serverless lets the cloud provider take care of server OS patches. I expect the freedom to focus on applications and access controls to become a major reason to choose serverless.
 
@@ -48,19 +49,27 @@ Suppose the on-call engineer sees the alert immediately. Can they shut down the 
 
 An attacker who hits a dead end can move on. Defenders have to spend time even to decide whether they can safely dismiss an alert. To me, that’s where attackers have the biggest advantage today.
 
-Few companies can staff shifts to investigate every alert as it comes in. A cloud provider can spread the cost of building and operating detection and investigation systems across many customers. That’s where economies of scale come in.
+### Economies of scale apply even to a weeklong giveaway
 
-Consider the giveaway. It runs for a week, but if the server stays online for another three months, someone still has to review and apply security patches and verify that staff can look up entries afterward. Those hours never show up on the server bill.
+Few teams can justify building a high-capacity network and staffing it around the clock to detect and mitigate attacks for a single giveaway site. A cloud provider can spread those infrastructure and staffing costs across many customers. AWS says its customers share the benefits of data centers and networks designed to meet the requirements of the most security-sensitive organizations.[^1]
+
+[AWS Shield Standard](https://docs.aws.amazon.com/waf/latest/developerguide/ddos-standard-summary.html) is one example. AWS automatically protects all customers against common network and transport layer DDoS attacks at no extra charge. **That protection extends to a two-person operations team running a weeklong giveaway.**
+
+Whether the site can keep accepting entries during an attack still depends on its design. Even when AWS mitigates attack traffic at the network layer, our team needs to understand how much load a single submission puts on the database.
+
+### Costs our team still bears
+
+The giveaway runs for a week, but if the server stays online for another three months, someone still has to review and apply security patches and verify that staff can look up entries afterward. Those hours never show up on the server bill.
 
 When evaluating a managed service, weigh any increase in fees against the hours saved on overnight response, patching, and verification. The numbers will look different for a team that already patches servers in batches and one that checks each machine individually.
 
 ## 3. Security automation in AWS’s November updates and at re:Invent 2026
 
-I picked examples from AWS security and operations announcements between November 1 and December 12 that reduce repetitive work. They cover the five areas in ROBOCO’s [re:Invent 2026 security and operations briefing in Korean](https://claude.ai/artifact/N2oHqWYFdLjS4GoWqhD3DE), plus announcements from early November.
+I picked examples from AWS security and operations announcements between November 1 and December 12 that reduce repetitive work. They cover the five areas in ROBOCO’s [re:Invent 2026 security and operations briefing](https://claude.ai/artifact/N2oHqWYFdLjS4GoWqhD3DE#en), plus announcements from early November.
 
 | What operations teams ask | What AWS automates |
 |---|---|
-| Which server should we patch first? | Since November 16, **Security Hub** has combined GuardDuty Runtime Monitoring and Inspector VM Scanner data to raise the severity of findings when affected software is running on EC2.[^1] |
+| Which server should we patch first? | Since November 16, **Security Hub** has combined GuardDuty Runtime Monitoring and Inspector VM Scanner data to raise the severity of findings when affected software is running on EC2.[^4] |
 | Is the application likely to use a vulnerable package? | On November 23, [Amazon Inspector](https://aws.amazon.com/about-aws/whats-new/2026/11/inspector-runtime-reachability/) added runtime reachability analysis based on package locations in container images or processes observed on EC2. |
 | Can someone get new credentials with a revoked certificate? | Enable the automatic checks added to [IAM Roles Anywhere](https://aws.amazon.com/about-aws/whats-new/2026/11/iam-roles-anywhere-cdp/) on November 5 to refresh revocation lists periodically and reject requests using revoked certificates. |
 | Does this alert need immediate action? | [AWS Continuum for threats](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-threats-gated-preview/) investigates GuardDuty alerts alongside related records. With prior authorization, it can also isolate compromised EC2 instances. |
@@ -79,7 +88,7 @@ The giveaway only needs to accept and store entries for a few days. Next time, A
 
 Who would have to wake up if an OS security update came out in the middle of the night?
 
-On EC2, customers patch the virtual server’s OS. On Lambda, AWS takes care of it. AWS also applies runtime security patches if you use a supported managed runtime with the default automatic update settings.[^4][^5] That’s why service selection matters under the shared responsibility model.
+On EC2, customers patch the virtual server’s OS. On Lambda, AWS takes care of it. AWS also applies runtime security patches if you use a supported managed runtime with the default automatic update settings.[^5][^6] That’s why service selection matters under the shared responsibility model.
 
 Removing the servers we manage and their remote administration interfaces shrinks our attack surface. The entry API is still public, though. If a function that only accepts entries can read every participant’s address, it’s up to us to revoke that permission.
 
@@ -91,14 +100,15 @@ I’d name an owner and set a closing time before the giveaway begins. Once entr
 
 Next time you review an architecture, add one question alongside the monthly estimate. **If a security alert comes in at 2 a.m., what will our team have to do?**
 
-Moving a server to the cloud can still leave you responsible for OS patches. Choosing a managed service that fits the workload can eliminate the need to wake someone up for those patches.
+Economies of scale and the shared responsibility model answer different parts of that question. **Economies of scale let small teams benefit from large investments in security. The shared responsibility model tells us which tasks still fall to our team.** The giveaway site gets AWS’s baseline DDoS protection either way. Whether AWS also handles OS patching depends on whether we choose EC2 or Lambda.
 
 As attackers reach more targets with less effort, companies will have to decide where to spend their teams’ limited time. I expect more of them to choose cloud and serverless architectures simply to reduce the work their security teams must handle around the clock.
 
 ---
 
-[^1]: [AWS Security Hub detects vulnerable software running on EC2](https://aws.amazon.com/about-aws/whats-new/2026/11/security-hub-detects-vulnerable-software/)
+[^1]: [AWS data center and network design standards and the shared responsibility model](https://docs.aws.amazon.com/IAM/latest/UserGuide/security.html)
 [^2]: [AWS is making a higher standard of security possible](https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/)
 [^3]: [FBI, Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud](https://www.ic3.gov/PSA/2024/PSA241203)
-[^4]: [AWS Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/)
-[^5]: [AWS Lambda runtime updates and customer responsibilities](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html)
+[^4]: [AWS Security Hub detects vulnerable software running on EC2](https://aws.amazon.com/about-aws/whats-new/2026/11/security-hub-detects-vulnerable-software/)
+[^5]: [AWS Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/)
+[^6]: [AWS Lambda runtime updates and customer responsibilities](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html)
