@@ -12,7 +12,7 @@ tags:
   - ai
 ---
 
-> 같은 취약점이 있는 서버 두 대 중 한 대에서만 해당 프로그램이 실행 중이라면, AWS Security Hub는 그 서버에서 나온 해당 탐지 결과의 심각도를 더 높게 매긴다.[^1]
+> 공격자가 AI를 아군으로 삼았다면, 우리에게는 클라우드가 있다. 클라우드의 가장 큰 장점 중 하나는 가장 까다로운 보안 요구사항을 가진 고객을 위해 구축한 보안 역량을 모든 고객이 함께 누릴 수 있다는 점이다.[^1]
 
 {{< figure src="/posts/images/Dohyun.png" title="정도현 - 로보코 수석 컨설턴트" style=".author-image" >}}
 
@@ -21,6 +21,7 @@ tags:
 ## TL;DR
 
 - AI 덕분에 공격자는 취약점을 찾고 사람을 속이는 데 드는 시간을 줄였다. 방어팀은 경보를 받아도 서비스 중단 여부를 결정하려면 업무 담당자에게 확인해야 할 때가 있다.
+- 클라우드 사업자는 보안 인프라에 드는 비용을 여러 고객에게 분산한다. 일주일짜리 행사를 운영하는 작은 팀도 그 인프라가 제공하는 보호를 받는다.
 - AWS는 re:Invent 2026에서 위협 조사와 사전에 허용한 격리 조치를 자동화하는 기능을 공개했다. 서울 리전에서는 우선 기존 서비스로 패치 순위를 정하는 작업부터 줄일 수 있다.
 - 서버리스를 쓰면 서버 운영체제 패치를 클라우드 사업자에게 맡길 수 있다. 애플리케이션과 접근 권한에 집중할 수 있다는 점이 앞으로 서버리스를 선택하는 중요한 이유가 될 것으로 본다.
 
@@ -48,9 +49,17 @@ tags:
 
 공격자는 한 곳에서 막히면 다른 곳으로 넘어갈 수 있다. 방어자는 경보를 무시해도 되는지 판단하는 데도 시간을 쓴다. 내가 보기에 지금 공격자에게 가장 유리한 대목이다.
 
-이런 상황에서 기업마다 교대 인력을 두고 모든 경보를 실시간으로 조사하기는 어렵다. 여러 고객에게 같은 보안 기능을 제공하는 클라우드 사업자는 탐지와 조사에 필요한 시스템을 개발하고 운영하는 비용을 분산할 수 있다. 규모의 경제가 작동하는 지점이다.
+### 일주일짜리 행사에도 규모의 경제가 작동한다
 
-경품 신청 시스템을 예로 들어 보자. 행사는 일주일 만에 끝나도 서버를 석 달 더 켜 두면 그동안 나온 보안 패치를 검토하고, 적용하고, 신청 내역이 정상적으로 조회되는지 확인해야 한다. 서버 사용료 청구서에는 이 작업에 들어간 사람의 시간이 찍히지 않는다.
+경품 신청 사이트 하나를 위해 대규모 트래픽을 감당할 네트워크를 구축하고, 24시간 공격을 탐지하고 완화할 인력을 따로 두기는 어렵다. 클라우드 사업자는 이 인프라와 인력에 드는 비용을 수많은 고객에게 분산할 수 있다. AWS는 보안 요구가 가장 엄격한 조직의 기준을 충족하도록 설계한 데이터센터와 네트워크를 다른 고객도 이용한다고 설명한다.[^1]
+
+[AWS Shield Standard](https://docs.aws.amazon.com/waf/latest/developerguide/ddos-standard-summary.html)가 한 예다. AWS는 모든 고객에게 별도 요금 없이 네트워크·전송 계층에서 흔히 발생하는 DDoS 공격에 대한 보호를 자동으로 제공한다. **행사 기간이 일주일이어도, 운영팀이 두 명이어도 이 보호를 받는다.**
+
+물론 공격 중에도 신청을 계속 받을 수 있는지는 서비스 설계에 따라 달라진다. AWS가 네트워크에서 공격 트래픽을 줄여 줘도 신청 요청 하나가 데이터베이스에 얼마나 큰 부하를 주는지는 우리 팀이 살펴야 한다.
+
+### 우리 팀이 직접 부담하는 비용
+
+행사는 일주일 만에 끝나도 서버를 석 달 더 켜 두면 그동안 나온 보안 패치를 검토하고, 적용하고, 신청 내역이 정상적으로 조회되는지 확인해야 한다. 서버 사용료 청구서에는 이 작업에 들어간 사람의 시간이 찍히지 않는다.
 
 그래서 관리형 서비스로 옮길 때는 늘어나는 서비스 요금과 줄어드는 야간 대응·패치·검증 시간을 함께 따져야 한다. 이미 여러 서버를 한꺼번에 패치할 수 있는 팀과 담당자가 한 대씩 확인하는 팀의 계산은 다를 수밖에 없다.
 
@@ -60,7 +69,7 @@ tags:
 
 | 운영팀의 질문 | AWS가 자동화하는 일 |
 |---|---|
-| 어느 서버부터 패치해야 할까? | 11월 16일 업데이트된 **Security Hub**는 GuardDuty Runtime Monitoring과 Inspector VM Scanner의 정보를 조합해 EC2에서 취약한 프로그램이 실행 중인 경우 해당 탐지 결과의 심각도를 높인다.[^1] |
+| 어느 서버부터 패치해야 할까? | 11월 16일 업데이트된 **Security Hub**는 GuardDuty Runtime Monitoring과 Inspector VM Scanner의 정보를 조합해 EC2에서 취약한 프로그램이 실행 중인 경우 해당 탐지 결과의 심각도를 높인다.[^4] |
 | 취약한 패키지를 실제로 쓸 가능성이 있을까? | 11월 23일 [Amazon Inspector](https://aws.amazon.com/about-aws/whats-new/2026/11/inspector-runtime-reachability/)는 컨테이너 이미지 안의 패키지 위치나 EC2에서 관찰한 프로세스를 바탕으로 취약한 패키지에 실행 경로가 닿을 가능성을 분석하는 기능을 추가했다. |
 | 폐기된 인증서로 새 자격 증명을 받을 수 있을까? | 11월 5일 [IAM Roles Anywhere](https://aws.amazon.com/about-aws/whats-new/2026/11/iam-roles-anywhere-cdp/)에 추가된 자동 확인 기능을 켜면 인증서 폐기 목록을 주기적으로 갱신하고 폐기된 인증서로 들어온 요청을 거절한다. |
 | 이 경보에 지금 대응해야 할까? | [AWS Continuum for threats](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-threats-gated-preview/)는 GuardDuty 경보를 관련 기록과 함께 조사한다. 고객이 미리 허용한 범위에서 침해된 EC2 인스턴스를 격리할 수도 있다. |
@@ -79,7 +88,7 @@ tags:
 
 이렇게 바꾸면 새벽에 운영체제 보안 업데이트가 나왔을 때 누가 일어나야 할까?
 
-EC2에서는 고객이 가상 서버의 운영체제를 패치한다. Lambda에서는 AWS가 그 일을 맡는다. 지원 중인 관리형 런타임을 기본 자동 업데이트 설정으로 쓰면 런타임 보안 패치도 AWS가 적용한다.[^4][^5] 클라우드의 책임 공유 모델에서 서비스를 고르는 일이 중요한 이유다.
+EC2에서는 고객이 가상 서버의 운영체제를 패치한다. Lambda에서는 AWS가 그 일을 맡는다. 지원 중인 관리형 런타임을 기본 자동 업데이트 설정으로 쓰면 런타임 보안 패치도 AWS가 적용한다.[^5][^6] 클라우드의 책임 공유 모델에서 서비스를 고르는 일이 중요한 이유다.
 
 우리 팀이 관리할 서버와 원격 관리용 접속 경로가 사라지니 그만큼 공격면도 줄어든다. 반면 신청 API는 여전히 인터넷에 열려 있다. 신청을 받기만 하는 함수에 전체 참가자의 주소를 읽을 권한까지 줬다면 그 권한을 거둬야 하는 쪽은 우리다.
 
@@ -91,14 +100,15 @@ EC2에서는 고객이 가상 서버의 운영체제를 패치한다. Lambda에�
 
 다음 시스템의 아키텍처를 검토할 때는 월 사용료 견적 옆에 한 줄을 더 적어 보면 좋겠다. **새벽 두 시에 보안 경보가 울리면 우리 팀이 직접 해야 할 일은 무엇인가?**
 
-서버를 클라우드로 옮겨도 운영체제 패치가 그대로 우리 몫일 수 있다. 반대로 업무에 맞는 관리형 서비스를 고르면 그 패치 때문에 당직자를 깨울 일 자체가 사라진다.
+클라우드의 규모의 경제와 책임 공유 모델은 이 질문에 서로 다른 답을 준다. **규모의 경제 덕분에 작은 팀도 대규모 보안 투자의 혜택을 누린다. 책임 공유 모델을 보면 그 위에서 우리 팀이 직접 맡아야 할 일이 보인다.** 경품 신청 사이트도 AWS의 기본 DDoS 보호를 받지만, 운영체제 패치까지 맡길 수 있는지는 EC2와 Lambda 중 무엇을 선택하느냐에 달려 있다.
 
 공격자가 더 많은 대상을 더 적은 수고로 노릴 수 있게 될수록, 기업은 한정된 인력을 어디에 쓸지 고민하게 된다. 앞으로는 보안팀이 밤낮없이 직접 맡아야 할 일을 줄이기 위해서라도 클라우드와 서버리스를 선택하는 기업이 늘지 않을까 전망해 본다.
 
 ---
 
-[^1]: [AWS Security Hub의 EC2 취약 소프트웨어 실행 여부 탐지](https://aws.amazon.com/about-aws/whats-new/2026/11/security-hub-detects-vulnerable-software/)
+[^1]: [AWS의 데이터센터·네트워크 설계 기준과 책임 공유 모델](https://docs.aws.amazon.com/IAM/latest/UserGuide/security.html)
 [^2]: [AWS is making a higher standard of security possible](https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/)
 [^3]: [FBI, Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud](https://www.ic3.gov/PSA/2024/PSA241203)
-[^4]: [AWS 책임 공유 모델](https://aws.amazon.com/compliance/shared-responsibility-model/)
-[^5]: [AWS Lambda 런타임 업데이트와 고객 책임](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html)
+[^4]: [AWS Security Hub의 EC2 취약 소프트웨어 실행 여부 탐지](https://aws.amazon.com/about-aws/whats-new/2026/11/security-hub-detects-vulnerable-software/)
+[^5]: [AWS 책임 공유 모델](https://aws.amazon.com/compliance/shared-responsibility-model/)
+[^6]: [AWS Lambda 런타임 업데이트와 고객 책임](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html)
