@@ -4,7 +4,7 @@ summary: "ROBOCOとのプロジェクトで締結可能なデータ処理契約�
 draft: false
 ---
 
-ROBOCOは、プロジェクトの遂行にあたりお客様の個人情報またはデータの処理を委託される場合、お客様のご要望に応じて**データ処理契約（Data Processing Agreement、DPA）**を締結します。
+ROBOCOは、プロジェクトの遂行にあたりお客様の個人情報またはデータの処理を委託される場合、お客様のご要望に応じて**データ処理契約**（Data Processing Agreement、DPA）を締結します。
 
 📄 標準DPA様式のダウンロード：[日本語 PDF](/docs/roboco-dpa-template-ja.pdf) · [English PDF](/docs/roboco-dpa-template-en.pdf) · [한국어 PDF](/docs/roboco-dpa-template-ko.pdf)
 

@@ -12,7 +12,7 @@ draft: false
 
 **[작성 예시가 담긴 상담 이메일 열기](mailto:contact@roboco.io?subject=%5B%ED%8C%8C%EC%9D%BC%EB%9F%BF%20%EC%83%81%EB%8B%B4%5D%20%ED%9A%8C%EC%82%AC%EB%AA%85%20%2F%20%ED%95%B4%EA%B2%B0%ED%95%98%EA%B3%A0%20%EC%8B%B6%EC%9D%80%20%EC%97%85%EB%AC%B4&body=%ED%9A%8C%EC%82%AC%EB%AA%85%3A%20%0A%EC%84%B1%ED%95%A8%3A%20%0A%ED%95%B4%EA%B2%B0%ED%95%98%EA%B3%A0%20%EC%8B%B6%EC%9D%80%20%EC%97%85%EB%AC%B4%3A%20%0A%ED%98%84%EC%9E%AC%20%ED%8C%80%EA%B3%BC%20%EA%B0%9C%EB%B0%9C%20%ED%99%98%EA%B2%BD%20%28%EC%84%A0%ED%83%9D%29%3A%20%0A%ED%9D%AC%EB%A7%9D%20%EC%9D%BC%EC%A0%95%20%28%EC%84%A0%ED%83%9D%29%3A%20%0A)**
 
-이메일 앱에서 작성 예시가 열립니다. 앱이 열리지 않으면 **[contact@roboco.io](mailto:contact@roboco.io)**로 아래 내용을 보내주세요. 문의를 보내주시면 담당자가 24시간 내로 연락드립니다.
+이메일 앱에서 작성 예시가 열립니다. 앱이 열리지 않으면 [**contact@roboco.io**](mailto:contact@roboco.io)로 아래 내용을 보내주세요. 문의를 보내주시면 담당자가 24시간 내로 연락드립니다.
 
 - **회사명과 성함**
 - **해결하고 싶은 업무 또는 현재 겪는 문제**
