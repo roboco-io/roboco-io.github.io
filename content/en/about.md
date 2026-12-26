@@ -1,15 +1,30 @@
 ---
 title: "ROBOCO Is Here to Help"
-summary: "AI doesn't replace people. It amplifies your team's capabilities tenfold."
+summary: "ROBOCO helps you analyze sensitive data with self-hosted AI without sending it to external AI services. We support incident response, security assessments, hardening, and the transition to a software factory."
 layout: "about"
 draft: false
 ---
 
-## **AI Can Elevate Every Area of Your Business**
+## Change how you work with AI and the cloud while protecting your services and data
 
-ROBOCO is an AI transformation partner offering comprehensive consulting, training, and software development services to help AI become fully integrated across your organization.
+ROBOCO helps businesses adopt AI through consulting, training, and software development. We work with your team to apply AI to everyday tasks and build the security skills to develop and operate your own systems.
 
-Our role isn't to do the work for you — it's to make sure your team can use AI directly to raise performance across every part of the business. That's what ROBOCO does.
+**You can analyze sensitive logs and source code without sending them to an external AI service.** ROBOCO designs self-hosted deployments that run AI models and analysis tools in an environment you control. We restrict outbound connections to those you approve and work with you to define who can view and export findings and activity logs.
+
+### From incident response to a software factory with built-in security {#security-services}
+
+After an incident, your first priority is to determine its impact. Once you’ve taken action, you need to verify that the fix worked and check whether the next release could bring the problem back. ROBOCO helps your security and engineering teams answer those questions together.
+
+| Service | What we do together | What your team keeps |
+|---|---|---|
+| **Incident response** | Cross-check access records and system logs to reconstruct events. Separate confirmed findings from leads that need further investigation. | An incident timeline and prioritized action list |
+| **Security assessments** | Review cloud settings, permissions, source code, and deployment pipelines. Prioritize fixes by their impact on your services. | Evidence for each risk and a prioritized remediation plan |
+| **Security hardening** | Remove excess permissions and improve secrets management. Run the same scenarios before and after changes to verify their effect. | Repeatable test scenarios and pass criteria |
+| **Software factory transition** | Automate recurring security checks during development and deployment. Require an owner’s approval for high-risk changes. | Automated checks in code, approval rules, and a change history |
+
+In your first message, describe the situation and the help you need. Please leave out sensitive logs and source code.
+
+[Discuss incident response or a security assessment](mailto:contact@roboco.io) · [Discuss changes to your development process](/en/contact/)
 
 ### AI Is Amplification, Not Replacement
 
@@ -33,11 +48,13 @@ Outsourcing can be fast, but the knowledge leaves with the vendor. ROBOCO takes 
 
 - **Training and Capability Transfer**: The ultimate deliverable of every ROBOCO engagement isn't a report or a system — it's the capability accumulated inside your organization. We design **role-specific learning loops** so executives and leaders understand the direction, practitioners experiment hands-on, and operators measure results. That's why our vibe coding workshops run separate tracks for senior developers and non-developers, and why Challenge Driven Learning explicitly separates HR, people managers, trainees, and operators into four distinct roles — so learning outcomes are measured and embedded at the organizational level. Your independence is our success.
 
-### Vibe Coding, Made Safer: A Software Factory with Built-In Security
+### Bring lessons from incident response into your next release {#security-hardening}
 
-Vibe coding dramatically speeds up development. But once AI writes code faster than people can read it, security review that depends on human code review is the first thing to break down. That is why ROBOCO does not leave security to developers' attention. Instead, we **automatically build security into every stage of the software development lifecycle (SDLC)**.
+Suppose a service that only accepts applications can read every customer record. Revoking that permission in production may be temporary if the deployment configuration still grants it. The next deployment could restore it.
 
-The operating model behind this is the **software factory**. In a software factory, AI agents carry out every step from intake through implementation, review, merge, deployment, and production monitoring. Each stage has security controls enforced by code and repository protection rules, so an agent cannot ship its output to production without passing through them. ROBOCO runs and validates this structure itself as a [public demo](https://github.com/roboco-io/the-software-factory-demo).
+We work with your team to update the code that defines permissions. We verify that the service still accepts applications and that attempts to read all customer records fail. We design pre-merge checks to flag changes that restore the permission and route exceptions to the responsible reviewer for a decision.
+
+Our starting point for a software factory is to **turn risks uncovered in a security assessment into automated checks that run from the very next code change**. The table shows the controls ROBOCO uses at each stage in our [public demo](https://github.com/roboco-io/the-software-factory-demo).
 
 | SDLC stage | Security controls applied automatically |
 |---|---|
@@ -48,7 +65,7 @@ The operating model behind this is the **software factory**. In a software facto
 | Deployment | Deployment secrets live only in the deployment workflows. Agent changes that touch high-risk paths are not deployed even to the preview environment. |
 | Operations | Production is checked read-only every six hours, and errors and user feedback automatically become issues. When an incident occurs, an automated postmortem analyzes the cause and, if confidence conditions are met, opens a PR that reverts the causing change. |
 
-These controls are not a written checklist; they are running code. They are designed so that even when an agent makes a mistake or is influenced by malicious input, it cannot pass by loosening its own verification criteria. When a client adopts vibe coding, ROBOCO designs these principles and structures together with them to fit their development environment.
+We start with one service your team wants to improve and design checks and approvals that fit your development environment. We separate permissions so AI agents cannot relax their own verification rules, and we help your team take ownership of those rules. [See how we build security into a software factory](/en/solutions/#security)
 
 For how to address the security risks of AI coding tools concretely, see [Vibe Coding and Security](/en/posts/vibecoding-security/). For why a software factory is needed, see [Beyond Vibe Coding, Toward the Software Factory](/en/posts/beyond-vibe-coding-software-factory/).
 
