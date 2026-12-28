@@ -93,6 +93,33 @@ casestudy:
   story: "After a prolonged outsourcing effort failed to deliver the intended solution, a company launched a prototype within one month of working with ROBOCO. Together, we established a development system in which domain experts with no prior development background could build and improve features themselves."
   progress: "The company built a software factory that can release a feature within 24 hours of receiving the relevant user feedback. Through hiring and hands-on training, it also established an in-house FDE team."
   link: "See how the development process changed"
+security:
+  title: "Automate security verification to keep pace with AI development"
+  description: "We build recurring checks and approval conditions into the development workflow so your team can focus on the security decisions that matter. ROBOCO works with you to design what is verified automatically and where people decide, based on your risk criteria."
+  items:
+    - title: "Only the permissions a task needs"
+      description: "We limit an AI agent’s access to the scope of its task and keep deployment secrets in the deployment stage only. Changes to the verification rules themselves are also subject to checks."
+    - title: "Automated verification on every change"
+      description: "We connect tests and cross-review by a different AI model to the development workflow. We configure merges and deployments to stop when a required check fails."
+    - title: "Human approval for risky changes"
+      description: "We assign a risk tier based on the files changed. We set up the workflow so that high-impact changes, such as to authentication, data migrations, or dependencies, proceed only after a person approves them."
+    - title: "Checks and records after deployment"
+      description: "We check the production environment on a schedule and file errors as issues automatically. We record the reasons for changes and the approval history for troubleshooting and audits."
+  scope: "We set the checks, approval criteria, and scope of operational monitoring to fit your environment and risk criteria. From the pilot onward, we apply the security controls the task’s scope requires and extend them during the factory setup stage."
+  link: "Learn more about security automation at each development stage"
+pilot:
+  title: "Practical pilot: start with one real piece of work"
+  description: "This is the first step to find out where to apply AI and whether your team can run it on its own. We look at your current work and your team’s experience, then choose a task to validate together."
+  items:
+    - title: "Who it’s for"
+      description: "Teams bringing outsourced development in-house, and teams that have adopted AI tools but whose development, verification, and deployment are not connected."
+    - title: "What we do together"
+      description: "We select one task or feature and set success criteria. Your team members and ROBOCO implement and verify it together, and your team makes the next improvement itself."
+    - title: "What stays with your team"
+      description: "Results verified against agreed criteria, a reusable development, verification, and deployment workflow, hands-on experience for your team, and a plan for the next stage."
+    - title: "Participation, timeline, and cost"
+      description: "Your team members explain the work, verify the results, and take part in hands-on improvement. We agree on the time required, schedule, and cost after reviewing the scope of the task, your existing environment, and your team’s experience."
+  link: "See how the pilot works in detail"
 products:
   title: "Tools built by ROBOCO"
   description: "We turn what we learn through consulting and training into methods and tools anyone can use."
