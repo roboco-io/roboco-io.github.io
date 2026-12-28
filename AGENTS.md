@@ -10,6 +10,7 @@ ROBOCO.IO 기업 웹사이트. Hugo 기반의 정적 사이트이며 GitHub Page
 
 - 공통 스킬·참고 문서·리뷰 지침·훅 스크립트는 `.agents/`에서만 관리한다. `.claude/skills/<이름>`과 `.claude/hooks/`의 호환 경로는 공통 원본을 가리키는 상대 심볼릭 링크다. 수정할 때는 링크 대상인 `.agents/` 파일을 편집한다.
 - `CLAUDE.md`는 `@AGENTS.md`로 이 문서를 불러오는 Claude Code 연결 파일이다. `.claude/settings.json`에는 Claude 전용 훅 등록과 스킬 호출 설정만 둔다. Codex가 이 JSON이나 Claude 훅을 자동 실행한다고 가정하지 않는다.
+- Codex는 `.agents/skills/`의 스킬을 직접 읽고, `.codex/hooks.json`으로 같은 공통 훅을 등록한다. Claude의 `Write|Edit`와 Codex의 `apply_patch` 입력 차이는 공통 스크립트에서 처리한다. 설정·활성화·검증 방법은 [.agents/README.md](.agents/README.md)를 따른다.
 - 공통 스킬의 AskUserQuestion은 Claude Code에서는 같은 이름의 도구, Codex에서는 `request_user_input_async`를 뜻한다. 사용자 답변이 필요한 단계는 답변을 기다리며, 독립 작업은 계속할 수 있다. 도구가 없거나 해당 용도로 사용할 수 없으면 이유를 밝히고 텍스트로 질문한다.
 - 파일 읽기·검색·편집·웹 조사에는 현재 실행 환경이 제공하는 대응 도구를 사용한다. Claude 전용 도구 이름이나 `$ARGUMENTS`를 Codex의 필수 API로 취급하지 않는다.
 - 서브에이전트는 Claude Code의 Agent 도구 또는 Codex의 `collaboration.spawn_agent`를 사용한다. 모델 지정은 각 스킬의 환경별 지침을 따른다.
@@ -18,7 +19,7 @@ ROBOCO.IO 기업 웹사이트. Hugo 기반의 정적 사이트이며 GitHub Page
 
 - 한국어 `content/ko/`가 원본이다. 한국어 URL은 루트를 유지하며 영어는 `/en/`, 일본어는 `/ja/`를 사용한다.
 - 한국어 콘텐츠를 작성·수정하면 [translate-content](.agents/skills/translate-content/SKILL.md)에 따라 영어·일본어도 동기화한다. 원문 작성·수정 작업에서는 사용자의 원문 확인을 먼저 받는다. 번역 보류·한국어만 작성 등 사용자의 언어 범위 지시가 우선한다. 완성된 원문에 대한 직접 번역 요청에는 확인을 반복하지 않는다.
-- Claude의 편집 후 훅은 동기화 확인을 상기시킨다. Codex는 훅에 의존하지 말고 작업 완료 전에 변경한 한국어 콘텐츠와 번역 상태를 직접 확인한다. 확인 대기 중이면 번역을 임의로 시작하지 말고 대기 상태를 보고한다.
+- 두 도구의 편집 후 훅은 동기화 확인을 상기시킨다. 셸 편집이나 훅 미지원·미승인 환경에서는 알림이 없을 수 있으므로, 두 도구 모두 작업 완료 전에 변경한 한국어 콘텐츠와 번역 상태를 직접 확인한다. 확인 대기 중이면 번역을 임의로 시작하지 말고 대기 상태를 보고한다.
 - 이미지는 `static/posts/images/`에 보관하고 `/posts/images/...`로 참조한다. 사진·로고·텍스트 없는 삽화는 공유한다. 설명 문구가 있는 이미지·다이어그램은 번역 필요성을 확인해 언어별 자산을 만들고 해당 번역 페이지에서 사용한다. 상세 기준은 `.agents/skills/translate-content/references/visual-localization.md`를 따른다.
 - 모든 언어에서 ROBOCO는 라틴 문자로 유지한다. 일본어는 です・ます調를 사용한다. 상세 규칙은 [공통 번역 규칙](.agents/skills/translate-content/references/translation-rules.md)을 따른다.
 
@@ -67,6 +68,8 @@ hugo -D
 - `layouts/partials/extra-head.html` - 추가 head 콘텐츠
 
 ## 콘텐츠 규칙
+
+- 새 포스트의 대표 이미지와 본문 삽화는 픽셀아트를 기본으로 한다. 주제에 맞는 대표 이미지 한 장을 본문에 넣고 포스트의 `images` 첫 항목에 연결한다. 글 목록과 링크 공유 썸네일에 같은 이미지를 사용한다. 제작·검증 기준은 [블로그 작성 레퍼런스](.agents/skills/blog-from-ideation/reference.md)를 따른다.
 
 ### 포스트 프론트매터 예시
 

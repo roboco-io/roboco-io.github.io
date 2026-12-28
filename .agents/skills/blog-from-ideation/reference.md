@@ -9,6 +9,7 @@ date: YYYY-MM-DDT10:00:00+09:00
 draft: false
 toc: false
 images:
+  - /posts/images/my-post-cover.jpg
 tags:
   - tag1
   - tag2
@@ -18,6 +19,12 @@ tags:
 - `date`: 작성일 기준, 시간은 `T10:00:00+09:00` 고정
 - `draft`: 기본 `false`, 미완성이면 `true`
 - `tags`: 소문자, 하이픈 구분 (예: `vibe-coding`, `agentic-dev`)
+
+## 대표 이미지와 썸네일
+
+- 글의 핵심 사례에서 한 장면을 골라 윤곽과 색면이 뚜렷한 가로형 픽셀아트로 그린다. 본문에 추가할 삽화도 대표 이미지의 픽셀 크기와 색감을 따른다. 기본 권장 크기는 1200×630px이다. 목록에서 작게 보이거나 공유 서비스가 가장자리를 잘라도 알아볼 수 있게 주 피사체를 중앙에 둔다.
+- 이미지의 실제 확장자를 사용해 `static/posts/images/<글 슬러그>-cover.<확장자>`에 저장한다. frontmatter의 `images` 첫 항목에 `/posts/images/...` 경로를 적는다.
+- 기본은 글자 없는 이미지 한 장을 세 언어에서 공유하는 방식이다. 설명 문구가 꼭 필요하면 공통 시각 자료 번역 규칙을 따른다.
 
 ## 본문 구조
 
