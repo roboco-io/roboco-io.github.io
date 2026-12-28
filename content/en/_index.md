@@ -1,14 +1,19 @@
 ---
 title: "ROBOCO"
-description: "ROBOCO helps teams respond to incidents, assess and strengthen security, and transition to a software factory with built-in security. We also help build in-house FDE teams and prepare for security reviews."
+description: "ROBOCO helps teams develop in-house FDEs and transition to a software factory with built-in security. We also support incident response, security assessments and hardening, and certification and compliance."
 hero:
-  title: "From incident response to secure software development"
-  description: "ROBOCO helps you assess the impact of an incident and fix vulnerabilities uncovered in security reviews. We build automated checks into every code change to help keep the same issues out of your next release."
+  title: "Build a team that solves real operational problems and ships safely"
+  description: "ROBOCO develops in-house FDEs who use AI to improve work alongside the people who do it. We support you from incident response through security assessments and hardening, and help you build a software factory that verifies security on every code change."
+  fdelink: "See how we develop in-house FDEs"
   secondary: "Explore our services"
   secondaryanchor: "#services"
 services:
   title: "What does your team need?"
   items:
+    - title: "Developing in-house FDEs"
+      description: "We develop forward deployed engineers (FDEs) who find problems alongside frontline staff and solve them with software. We work with you from reshaping roles in an existing team to hiring and coaching your first development team."
+      path: "solutions/#fde"
+      link: "Explore team design and hiring support"
     - title: "Incident response"
       description: "We cross-check access records and system logs to reconstruct what happened. We separate confirmed findings from leads that need investigation and prioritize response actions."
       path: "about/#security-services"
@@ -29,10 +34,24 @@ services:
       description: "We compare policies, procedures, and work records against each review requirement. Your team can identify missing evidence, address gaps, and reuse its findings for the next review."
       path: "solutions/#compliance"
       link: "Explore our review process"
-    - title: "In-house FDE teams"
-      description: "Forward deployed engineers work alongside frontline staff to solve problems with software. Whether you are reshaping an existing team or hiring your first engineers, we help with team design, hiring, and hands-on training."
-      path: "solutions/#fde"
-      link: "Explore team support and client examples"
+fde:
+  title: "When the AI transformation engagement ends, who makes the next improvement?"
+  description: "ROBOCO’s AI transformation (AX) consulting focuses on developing forward deployed engineers (FDEs) inside your company who work closely with the business. We pick one real piece of work, and your domain experts and engineers own it together, from defining the problem to improving it after release."
+  steps:
+    - title: "Find the criteria your experts use"
+      description: "If the goal is design automation, for example, we review real designs with your domain experts. Case by case, we document the conditions under which they accept a result and when they recalculate."
+    - title: "Build and verify it yourselves"
+      description: "Your engineers implement the first feature with AI. Domain experts compare the output with existing design results. When the two differ, we find the reason together and keep it as a test that also runs on later changes."
+    - title: "Your team leads the next improvement"
+      description: "After release, your in-house FDEs take user feedback, set the order of improvements, and deploy again. ROBOCO provides design reviews and hands-on coaching so the team can keep this going on its own."
+  link: "See how a client moved from outsourced development to an in-house team"
+airgap:
+  status: "In development · Technical validation"
+  title: "ROBOCO AIrgap"
+  lead: "We are validating AI that analyzes sensitive material on site, without sending it outside."
+  description: "ROBOCO is developing an on-site consulting service in which engineers use local AI to support security assessments and incident analysis in client environments with no internet access."
+  scope: "We are currently evaluating the local AI’s analysis capability with synthetic data. We plan to validate, through field trials, how the equipment operates inside a client’s closed network and how data leaving it is controlled."
+  link: "Ask about early AIrgap field validation"
 flow:
   title: "How a software factory works"
   description: "People define the problem and quality criteria, and make important decisions. AI implements, tests, and deploys within defined permissions and verification procedures. Lessons from real use shape the next requirements and improvements."
