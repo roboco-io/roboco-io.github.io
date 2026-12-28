@@ -6,6 +6,7 @@
         <p class="factory-lead">{{ .Params.hero.description }}</p>
         <div class="factory-actions">
           <a class="factory-button" href="{{ "contact/" | relLangURL }}">{{ .Params.cta.button }}</a>
+          {{ with .Params.hero.fdelink }}<a class="factory-text-link" href="#fde">{{ . }}</a>{{ end }}
           <a class="factory-text-link" href="{{ with .Params.hero.secondaryanchor }}{{ . }}{{ else }}{{ "solutions/" | relLangURL }}{{ end }}">{{ .Params.hero.secondary }}</a>
         </div>
         {{ with .Params.hero.securitylink }}
@@ -25,6 +26,38 @@
           </li>
           {{ end }}
         </ul>
+      </section>
+      {{ end }}
+
+      {{ with .Params.fde }}
+      <section class="factory-section" id="fde" aria-labelledby="fde-title">
+        <h2 id="fde-title">{{ .title }}</h2>
+        <p class="factory-section-lead">{{ .description }}</p>
+        <ol class="factory-journey">
+          {{ range $index, $step := .steps }}
+          <li>
+            <span class="factory-step-number" aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span>
+            <h3>{{ $step.title }}</h3>
+            <p>{{ $step.description }}</p>
+          </li>
+          {{ end }}
+        </ol>
+        <a class="factory-text-link" href="{{ "solutions/" | relLangURL }}#case-study">{{ .link }}</a>
+      </section>
+      {{ end }}
+
+      {{ with .Params.airgap }}
+      <section class="factory-section factory-case" id="airgap" aria-labelledby="airgap-title">
+        <div>
+          <p class="factory-case-context">{{ .status }}</p>
+          <h2 id="airgap-title">{{ .title }}</h2>
+        </div>
+        <div>
+          <h3>{{ .lead }}</h3>
+          <p>{{ .description }}</p>
+          <p>{{ .scope }}</p>
+          <a class="factory-text-link" href="mailto:contact@roboco.io?subject=ROBOCO%20AIrgap">{{ .link }}</a>
+        </div>
       </section>
       {{ end }}
 
