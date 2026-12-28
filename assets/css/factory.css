@@ -261,6 +261,61 @@
   margin-top: 0;
 }
 
+.factory-home .factory-testimonials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 0 48px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.factory-testimonials li {
+  padding: 24px 0;
+  border-top: 1px solid var(--factory-line);
+}
+
+.factory-testimonials figure,
+.factory-testimonials blockquote {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+
+.factory-testimonials blockquote::before {
+  content: none;
+}
+
+.factory-testimonials blockquote p {
+  max-width: 760px;
+  margin: 0;
+  font-style: normal;
+  color: var(--factory-text);
+}
+
+.factory-testimonials figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 20px;
+  font-size: 0.9rem;
+}
+
+.factory-testimonial-logo {
+  width: auto;
+  height: 28px;
+}
+
+.factory-testimonial-company {
+  font-weight: 700;
+}
+
+.factory-testimonial-person {
+  color: var(--factory-muted);
+}
+
 .factory-start {
   text-align: center;
 }

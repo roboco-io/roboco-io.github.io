@@ -192,6 +192,33 @@
       </section>
       {{ end }}
 
+      {{/* 추천사: 고객이 게재에 동의한 문안만 각 언어 _index.md의 testimonials.items에 넣는다.
+           items가 없거나 비어 있으면 섹션을 출력하지 않는다.
+           testimonials: { title, description(선택), items: [{ quote, company, name(선택), role(선택), logo(선택, /로 시작하는 static 경로) }] } */}}
+      {{ with .Params.testimonials }}
+      {{ $section := . }}
+      {{ with .items }}
+      <section class="factory-section" id="testimonials" aria-labelledby="factory-testimonials-title">
+        <h2 id="factory-testimonials-title">{{ $section.title }}</h2>
+        {{ with $section.description }}<p class="factory-section-lead">{{ . }}</p>{{ end }}
+        <ul class="factory-testimonials" role="list">
+          {{ range . }}
+          <li>
+            <figure>
+              <blockquote><p>{{ .quote }}</p></blockquote>
+              <figcaption>
+                {{ with .logo }}<img class="factory-testimonial-logo" src="{{ . | relURL }}" alt="" loading="lazy">{{ end }}
+                <span class="factory-testimonial-company">{{ .company }}</span>
+                {{ if or .name .role }}<span class="factory-testimonial-person">{{ with .name }}{{ . }}{{ end }}{{ if and .name .role }} · {{ end }}{{ with .role }}{{ . }}{{ end }}</span>{{ end }}
+              </figcaption>
+            </figure>
+          </li>
+          {{ end }}
+        </ul>
+      </section>
+      {{ end }}
+      {{ end }}
+
       <section class="factory-section factory-start" aria-labelledby="factory-start-title">
         <h2 id="factory-start-title">{{ .Params.cta.title }}</h2>
         <p>{{ .Params.cta.description }}</p>
