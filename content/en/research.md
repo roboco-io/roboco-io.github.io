@@ -1,6 +1,7 @@
 ---
 title: "Research"
-description: "Research on autonomous AI development, a KSAT AI benchmark, automated model training, deep learning efficiency, semiconductor EDA, S3, and AWS relational databases, with observations, conditions, and limitations."
+description: "ROBOCO compared Korean performance on self-hosted Qwen4, five coding agents, formal verification methods, and ten programming languages. Explore our AI and cloud experiments, test conditions, and limitations."
+lastmod: 2026-12-30T07:00:00+09:00
 date: 2026-09-25T09:00:00+09:00
 draft: false
 layout: "research"
@@ -12,7 +13,11 @@ aliases:
 
 ROBOCO uses real tasks to explore how far small teams can go with AI. We investigate coding-agent completion, automated model training, tools for specialist domains, and cloud infrastructure, recording the conditions alongside the observations. Results that fall short of expectations also inform our next decisions.
 
+- [Korean performance on local Qwen4](#qwen4-korean)
+- [Formal specifications and payment defects](#formal-spec)
+- [Five coding agents running on self-hosted Qwen4](#qwen4-agents)
 - [Ralph loop completion benchmark](#ralph-loop)
+- [Comparing ten languages for the RealWorld backend](#language-benchmark)
 - [KSAT AI benchmark](#ksat-benchmark)
 - [Serverless autoresearch experiments](#serverless-autoresearch)
 - [Topology-based deep learning efficiency experiments](#topology-efficient-dl)
@@ -20,7 +25,77 @@ ROBOCO uses real tasks to explore how far small teams can go with AI. We investi
 - [S3 experiments](#s3-experiments)
 - [Aurora DSQL comparison](#dsql-experiments)
 
-*Overview as of October 16, 2026. Each project's dashboard and research records provide its latest conditions and status.*
+*Updated December 30, 2026. See the linked reports for the dates and conditions of each experiment.*
+
+---
+
+## Korean performance on local Qwen4 {#qwen4-korean}
+
+**Measured December 29, 2026 · Results published**
+
+Are English benchmark scores enough to choose a model for work in Korean? We gave the same tasks in both languages to Qwen4-35B-A3B, quantized to roughly 3 bits and running on a PC with a 16 GB RTX 5060 Ti.
+
+| Evaluation area | English | Korean |
+|---|---:|---:|
+| Reading comprehension | 198/200 | 189/200 |
+| Subject knowledge | 234/280 | 218/280 |
+| Instruction following | 93/100 | 78/100 |
+| Checks passed on workplace tasks | 245/245 | 236/245 |
+
+We ran each of eight workplace tasks five times per language. The model passed 96.3% of the checks in Korean. Yet when a notice said no late fee would apply, the model said a fee was due in four of five Korean runs. It answered correctly in all five English runs. Before deploying a model, ask **which decisions would change if it kept making the same mistake**.
+
+For reading, subject knowledge, and instruction following, we ran each item once per language. How we counted words and sentences also affected instruction-following scores. These results may differ for the original model before quantization or for other tasks in Korean.
+
+- [Korean evaluation and examples of incorrect answers (in Korean)](https://roboco.io/qwen4-agent-benchmark/korean/)
+- [Item scores and output token counts](https://github.com/roboco-io/qwen4-agent-benchmark/blob/main/data/korean.csv)
+
+---
+
+## Formal specifications and payment defects {#formal-spec}
+
+**Three experiments published · Interim payment concurrency results as of December 27, 2026**
+
+What should we check to tell whether AI implemented a business rule correctly? We ran three experiments, from designing the acceptance criteria to finding errors when requests overlap.
+
+1. **Detecting incorrect rejections** — Checking only approved applications caught one of three deliberately introduced errors. Comparing every outcome with the expected decision caught all three.
+2. **Translating prose into decision rules** — Nine models wrote account decision rules in TLA+ and SMT-LIB. Against 6,912 inputs, 16 of 18 first attempts passed at low reasoning effort and 17 of 18 at high effort. With revisions, all 36 passed.
+3. **Detecting errors in concurrent payments** — We gave Haiku 5.5 the same code that failed to record a declined payment. We compared reading the code unaided with writing tests or using formal verification tools.
+
+| Three approaches to reviewing payment code | Runs that detected the defect | Median runtime |
+|---|---:|---:|
+| Reading without tools | 8/11 | 46 s |
+| Writing and running tests | 9/10 | 83 s |
+| Using Quint | 10/10 | 261 s |
+
+For the unaided review, the detection count includes the initial run and ten repeats. The median runtime uses only the ten repeats.
+
+With Quint, the agent caught the defect every time but took longer. Too few runs were available to rank the tools reliably. For tool-assisted runs, the grader reran the checks to confirm the counterexamples. This comparison cannot tell us the false positive rate on code without the defect.
+
+- [Formal specification benchmark overview (in Korean)](https://roboco.io/formal-spec-benchmark/)
+- [Incorrect rejections](https://roboco.io/formal-spec-benchmark/exp001/) · [Generating decision rules](https://roboco.io/formal-spec-benchmark/exp002/) · [Concurrent payments](https://roboco.io/formal-spec-benchmark/exp003/)
+
+---
+
+## Five coding agents running on self-hosted Qwen4 {#qwen4-agents}
+
+**Measured December 24–26, 2026 · 120 runs in the final comparison**
+
+Can agents using the same model differ in how well they finish long tasks? We ran quantized Qwen4-35B-A3B with Basalt on a 96 GB cloud GPU. Each agent ran eight security and development tasks built from synthetic data three times each, then reviewed its work in a fresh conversation after each run.
+
+| Agent | Checks passed | Zero scores in 24 runs |
+|---|---:|---:|
+| Codex | 403/420 | 0 |
+| OpenCode | 392/420 | 1 |
+| Pi | 371/420 | 1 |
+| Claude Code | 362/420 | 2 |
+| Qwen Code | 351/420 | 3 |
+
+All five agents scored full marks on Linux incident analysis and packet analysis. Other tasks separated them. Our initial Codex run omitted the conversation compaction threshold setting and scored 368. We corrected the setting and reran all seven potentially affected tasks. The score rose to 403.
+
+Parallelism varied across agents, and a single zero can materially change the total. The original tasks and grader are private, which limits independent reproduction. Detection rates on real incidents and performance on isolated client networks require separate evaluation.
+
+- [ROBOCO’s self-hosted Qwen4 coding agent benchmark (in Korean)](https://roboco.io/qwen4-agent-benchmark/)
+- [Test conditions and records before and after reruns](https://github.com/roboco-io/qwen4-agent-benchmark)
 
 ---
 
@@ -32,7 +107,9 @@ ROBOCO uses real tasks to explore how far small teams can go with AI. We investi
 
 **Method:** Agents implement the same RealWorld backend task. A Ralph loop repeats work and verification, with the official Hurl test suite determining completion. Each experiment records the model, harness, language, and iteration limit; independent re-checks verify the result. A harness is the environment in which the agent uses tools and executes work. This experiment began by measuring an Advisor strategy, in which a stronger model advises and a weaker model executes, and then expanded into a completion comparison across combinations of models and execution environments.
 
-**Observations:** We publish completion outcomes, elapsed time, iteration counts, and token usage across combinations. We also analyze cases where environment settings or the grading process changed the result, separating model capability from experimental conditions.
+**December 26, 2026 experiment** — We ran Qwen4-35B-A3B with Basalt on a single 16 GB RTX 5060 Ti and gave Pi the task in English. All three main runs passed 13 Hurl scenarios covering 154 HTTP requests on the first iteration. Two independent rechecks also passed. For timing, we excluded one run that shared the inference engine with another task and added a replacement. The three sessions with exclusive access took 3 minutes 6 seconds to 3 minutes 50 seconds.
+
+- [EXP-076 conditions and independent checks (in Korean)](https://github.com/roboco-io/coding-agent-benchmark/blob/main/experiments/076-pi-qwen4-local-basalt/report.md)
 
 **Interpretation:** These results concern a specific task and a limited number of repetitions. Execution dates, tool versions, and billing definitions matter. A single ranking cannot establish superiority across every development task.
 
@@ -41,9 +118,24 @@ ROBOCO uses real tasks to explore how far small teams can go with AI. We investi
 
 ---
 
+## Comparing ten languages for the RealWorld backend {#language-benchmark}
+
+**Measured October 18–20, 2026 · 60 main-task runs**
+
+We used Claude Code with Sonnet 5.5 and Opus 5.5 to implement the same backend in each language. We ran three experiments covering TypeScript, Python, Go, Rust and C++ in the first, Java, PHP and C# in the second, and Kotlin and Scala in the third. Each combination ran three times. To pass, both the local server and the container had to handle all 154 Hurl requests successfully.
+
+**All 60 runs passed, but the tradeoffs differed between development and operation.** For example, Kotlin with Spring Boot took less time to implement and cost less at equivalent API rates than Scala with Play. Scala with Play used less idle memory and started faster from a cold start.
+
+We used one framework per language. Differences between these combinations on a single task cannot establish the general superiority of any language.
+
+- [Dashboard of development and runtime metrics by language](https://roboco.io/language-benchmark/)
+- [Results and grading criteria by experiment (in Korean)](https://github.com/roboco-io/language-benchmark/blob/main/README.ko.md)
+
+---
+
 ## KSAT AI benchmark {#ksat-benchmark}
 
-**2027 exam results published · Three studies of stored answers published**
+**2027 exam results published · Three analyses of saved answers and a reasoning effort comparison**
 
 **Question:** How well can the latest AI models solve questions from Korea's College Scholastic Ability Test (KSAT), the national university entrance exam? Do models with similar scores get the same questions wrong? Can a model identify the questions it cannot solve?
 
@@ -57,6 +149,9 @@ ROBOCO uses real tasks to explore how far small teams can go with AI. We investi
 
 **Interpretation:** Results right after the test are provisional, graded against the initially released answer key. The further studies are exploratory analyses that observe a single run per model, and they do not establish causes. Publicly released past exams may have been included in model training data. We do not convert raw scores into students' standard scores, percentiles, or grades. Scores and evaluation conditions for each model are available on the dashboard and in the repository, and the figures and limitations of the studies are in each study report.
 
+**Follow-up on reasoning effort** — We reran the 2027 exam at each model’s highest reasoning setting. Of the 15 models, 13 finished every subject. Compared with the baseline, 11 of those 13 scored higher overall and two scored lower. We stopped on December 13 due to cost. We ran each setting once, and some models also used different access routes or question batch sizes. We cannot attribute the score changes solely to reasoning effort.
+
+- [Reasoning effort comparison (in Korean)](https://github.com/roboco-io/KSAT-AI-Benchmark/blob/main/research/reasoning-budget/REPORT-stage2.md)
 - [Results dashboard](https://roboco.io/KSAT-AI-Benchmark/)
 - [Study reports (in Korean)](https://roboco.io/KSAT-AI-Benchmark/#research)
 - [Project repository](https://github.com/roboco-io/KSAT-AI-Benchmark)
