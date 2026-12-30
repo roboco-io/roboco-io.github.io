@@ -94,5 +94,5 @@ Karpathy의 autoresearch를 AWS SageMaker Spot에서 재현·확장하는 프로
 
 ### 다른 페이지와의 관계
 
-- `s3-experiments`, `serverless-autoresearch` 는 `docs/drafts/about-update-2026-05-26.md` 와 `solutions-update-2026-05-26.md` 의 "AI를 연구원으로 활용한 자체 실험" 블록에도 등장. **의도된 교차 노출**(products에서는 도구/실험 자체, about/solutions에서는 역량·서비스 근거로 활용).
+- `s3-experiments`, `serverless-autoresearch` 는 당시 회사 소개와 솔루션 개정안 의 "AI를 연구원으로 활용한 자체 실험" 블록에도 등장. **의도된 교차 노출**(products에서는 도구/실험 자체, about/solutions에서는 역량·서비스 근거로 활용).
 - `Serverless OpenClaw`(`opensource/serverless-openclaw`)는 roboco-io org 밖이라 이번 흐름 B 스캔 결과에는 포함되지 않음. 필요 시 사용자가 명시적으로 추가 요청해야 함.
