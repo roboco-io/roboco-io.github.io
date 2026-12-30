@@ -1,0 +1,43 @@
+baseline
+=== RUN   TestFavoriteReplay
+    replay_test.go:39: favorite true 1
+    replay_test.go:44: get true 0
+    replay_test.go:46: inconsistent GET
+    replay_test.go:52: remove false 0
+--- FAIL: TestFavoriteReplay (0.00s)
+FAIL
+FAIL	github.com/hands-on-vibe-coding/realworld-vibe-coding/backend/internal/service	0.454s
+FAIL
+
+split
+=== RUN   TestFavoriteReplay
+    replay_test.go:39: favorite true 1
+    replay_test.go:44: get true 0
+    replay_test.go:46: inconsistent GET
+    replay_test.go:52: remove true 0
+    replay_test.go:54: inconsistent remove
+--- FAIL: TestFavoriteReplay (0.00s)
+FAIL
+FAIL	github.com/hands-on-vibe-coding/realworld-vibe-coding/backend/internal/service	0.438s
+FAIL
+
+atomic
+=== RUN   TestFavoriteReplay
+    replay_test.go:39: favorite true 1
+    replay_test.go:44: get true 1
+    replay_test.go:52: remove true 1
+--- PASS: TestFavoriteReplay (0.01s)
+PASS
+ok  	github.com/hands-on-vibe-coding/realworld-vibe-coding/backend/internal/service	0.452s
+
+mutant
+=== RUN   TestFavoriteReplay
+    replay_test.go:39: favorite true 1
+    replay_test.go:44: get true 0
+    replay_test.go:46: inconsistent GET
+    replay_test.go:52: remove true 0
+    replay_test.go:54: inconsistent remove
+--- FAIL: TestFavoriteReplay (0.01s)
+FAIL
+FAIL	github.com/hands-on-vibe-coding/realworld-vibe-coding/backend/internal/service	0.497s
+FAIL

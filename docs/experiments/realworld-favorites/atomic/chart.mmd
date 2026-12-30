@@ -1,0 +1,13 @@
+stateDiagram-v2
+  s0: phase="liked" db=1 mine=TRUE count=1
+  s1: phase="removed" db=0 mine=TRUE count=1
+  s2: phase="removed" db=1 mine=TRUE count=1
+  s3: phase="sent" db=0 mine=FALSE count=0
+  s4: phase="sent" db=1 mine=FALSE count=0
+  s5: phase="sent" db=1 mine=TRUE count=1
+  [*] --> s0
+  s0 --> s1: Remove
+  s1 --> s2: AddAgain
+  s1 --> s3: Snapshot
+  s2 --> s5: Snapshot
+  s3 --> s4: AddAgain
