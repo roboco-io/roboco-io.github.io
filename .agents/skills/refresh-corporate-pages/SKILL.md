@@ -15,6 +15,8 @@ description: roboco-io.github.io의 about.md / solutions.md / products.md를 최
 
 이 스킬은 **원본 파일을 절대 덮어쓰지 않는다.** `docs/drafts/` 아래에 초안 파일을 만들고, 사용자가 직접 검토 후 반영한다.
 
+초안은 Git에서 제외한다. `docs/drafts/`가 없으면 생성한다. 원문 반영 후 정리할 때는 [자료 관리 규칙](../../../docs/README.md)에 따라 공개 가능한 기록만 보관한다. 검토 중인 초안을 자동으로 이동하거나 삭제하지 않는다.
+
 ## 실행 환경
 
 질문 도구는 루트 `AGENTS.md`의 환경별 매핑을 따른다. Codex에서는 AskUserQuestion 대신 `request_user_input_async`를 사용한다. `multiSelect`가 필요한 단계는 후보별 포함 여부나 선택할 이름 목록을 질문하고 답변을 기다린다. 지원하지 않는 인자는 전달하지 않는다.

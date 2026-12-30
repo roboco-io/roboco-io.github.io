@@ -17,3 +17,6 @@ hugo.linux
 .vscode/
 
 ideations/
+
+# Local working drafts. See docs/README.md before archiving.
+/docs/drafts/
