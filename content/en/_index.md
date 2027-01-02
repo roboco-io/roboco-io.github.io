@@ -152,6 +152,11 @@ research:
       anchor: "ralph-loop"
       status: "RealWorld backend · EXP-076"
       description: "Local Qwen4 with Pi passed all 154 HTTP requests on the first iteration in each of three main runs. Independent checks confirmed the results."
+testimonials:
+  title: "In our clients' words"
+  items:
+    - quote: "Since the summer of 2026, we have been working with Roboco to build an AI-based development practice that lets us develop and operate our water treatment design platform on our own. Roboco did not develop the product for us. Instead, they helped our team, which is centered on domain experts, build the product ourselves: we defined roles, development standards, a branching strategy, and sprint and retrospective procedures, and we learned to build and improve our own in-house code review tool. After that, alongside hands-on cloud and security training, we completed and signed off on five baseline documents, from a technical assessment to an AI development guide, process standards, conventions, and a refactoring roadmap. Today our team continues to develop and improve the product on top of these standards."
+      company: "WAI Team, Digital Center, BKT Co., Ltd."
 cta:
   title: "Tell us one business problem you want to solve"
   description: "Share your current team setup and the work you want to improve. In an initial consultation, we look at tasks suited to a pilot and outline the scope, timeline, cost, and success criteria we would propose."
